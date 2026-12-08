@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lotfy vs Software</title>
+<meta name="theme-color" content="#17141c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lotfy vs Software">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<meta name="claude:search" content="Lotfy vs Software is a 100-level sliding puzzle game. Roll the ball so it slides until it hits a barrier and paint every tile purple. Rounds unlock one at a time and grow from 5x5 to 8x8 boards. Similar to ice-sliding or paint-the-floor puzzles.">
+<style>
+:root{--bg:#fffbea;--fg:#25313a;--muted:#78818a;--card:#fff9e8;--btn:#fff;--btnb:#d9dce0;--btnfg:#33414b;--tile:#4b5b68;--tile2:#394956;--p:#b52cf0;--p2:#9220cb;--title:#a24e7b;--bar:#e7e2d8;--box:#f1eee7;--wall:#d5cfbd;--wall2:#a39c8a;--done:#16834e;
+font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17141c;--fg:#ece8f2;--muted:#9a95a6;--card:#221d2b;--btn:#2a2433;--btnb:#3d3549;--btnfg:#e6e1ee;--bar:#332c3d;--box:#221d2b;--wall:#6b6478;--wall2:#4a4457;--title:#e58ec0;--done:#4ad68c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17141c;--fg:#ece8f2;--muted:#9a95a6;--card:#221d2b;--btn:#2a2433;--btnb:#3d3549;--btnfg:#e6e1ee;--bar:#332c3d;--box:#221d2b;--wall:#6b6478;--wall2:#4a4457;--title:#e58ec0;--done:#4ad68c;color-scheme:dark}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;padding:20px 12px;display:flex;justify-content:center;background:var(--bg);color:var(--fg)}
+.game{width:min(100%,520px);display:flex;flex-direction:column;gap:13px}
+header{display:flex;justify-content:space-between;align-items:center}
+.eyebrow{display:inline-block;background:#b9afa5;color:#fff;border-radius:30px;padding:5px 15px;font-size:11px;font-weight:900;letter-spacing:1px}
+h1{font-size:26px;color:var(--title);margin:5px 0 0}
+.stats{text-align:right;font-size:24px;font-weight:900}
+.small{font-size:12px;color:var(--muted);font-weight:650}
+.levels{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+button{border:1px solid var(--btnb);border-radius:10px;padding:10px;background:var(--btn);color:var(--btnfg);font-weight:800;cursor:pointer;font-family:inherit}
+.levels button{padding:7px 0;font-size:11px;border-radius:7px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.level-btn.done{border-color:var(--done);color:var(--done)}
+.primary{background:var(--p);color:var(--pt,#fff);border-color:var(--p)}
+.progress{height:8px;background:var(--bar);border-radius:20px;overflow:hidden}
+.progress>div{height:100%;width:0;background:var(--p);transition:width .2s}
+.board-wrap{background:var(--card);border-radius:15px;padding:12px 7px}
+.board{display:grid;gap:3px;width:100%;max-width:440px;margin:auto;touch-action:none;user-select:none}
+.cell{aspect-ratio:1;position:relative}
+.tile{background:var(--tile);box-shadow:inset 0 -3px var(--tile2),inset -2px 0 var(--tile2)}
+.painted{background:var(--p);box-shadow:inset 0 -3px var(--p2),inset -2px 0 var(--p2)}
+.wall:after{content:"";position:absolute;z-index:2;inset:7% 3% 17%;background:var(--card);border-top:5px solid var(--wall);border-right:3px solid var(--wall2);box-shadow:0 3px 1px #77756888}
+.ball{position:absolute;z-index:4;width:80%;height:80%;left:10%;top:3%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#e2e3e6 44%,#a2a7af 80%,#737b84);box-shadow:0 3px 5px #2228;pointer-events:none}
+.status{text-align:center;min-height:24px;font-weight:750;font-size:14px;line-height:1.5}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pad{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center}
+.pad button{font-size:22px;padding:7px}
+.box{background:var(--box);border-radius:10px;padding:11px;font-size:12px;line-height:1.6;text-align:center}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal.show{display:flex}
+.card{background:var(--card);color:var(--fg);border-radius:18px;padding:26px 22px;max-width:360px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px #0006}
+.card h2{margin:0;font-size:26px;color:var(--title)}
+.card p{margin:0;font-size:16px;line-height:1.5;font-weight:650}
+.card button{padding:13px;font-size:15px}
+.rgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:45vh;overflow-y:auto}
+.rgrid button{padding:10px 0;font-size:14px}
+</style>
+</head>
+<body>
+<main class="game">
+<header>
+  <div><div class="eyebrow">SLIDING PUZZLE</div><h1>Lotfy vs Software</h1></div>
+  <div class="stats"><span id="percent">0%</span><div class="small">PAINTED</div></div>
+</header>
+<div class="small" style="display:flex;justify-content:space-between"><span id="levelTitle">Round 1 / 100</span><span id="game">Game: 0% finished</span></div>
+<div class="progress"><div id="progressFill"></div></div>
+<div class="small" style="display:flex;justify-content:space-between"><span>Paint every tile</span><span id="count">0 / 0</span></div>
+<section class="board-wrap"><div id="board" class="board" aria-label="Puzzle board"></div></section>
+<div id="status" class="status" role="status"></div>
+<div class="actions">
+<button id="restart">↻ Restart round</button>
+<button id="showSolution">Show solution</button>
+<button id="replay" style="grid-column:1/-1">⟲ Replay old rounds</button>
+</div>
+<div class="pad" aria-label="Movement controls">
+<span></span><button data-dir="U" aria-label="Up">↑</button><span></span>
+<button data-dir="L" aria-label="Left">←</button>
+<button data-dir="D" aria-label="Down">↓</button>
+<button data-dir="R" aria-label="Right">→</button>
+</div>
+<div class="box">Swipe the board or use the arrow buttons to roll the ball. Each move slides until a barrier or the edge. Finish a round to unlock the next one.</div>
+</main>
+<div id="modal" class="modal"><div class="card"><h2 id="mTitle"></h2><p id="mText"></p><button id="mBtn" class="primary"></button></div></div>
+<div id="modal2" class="modal"><div class="card"><h2>Replay a round</h2><p id="rText"></p><div id="rgrid" class="rgrid"></div><button id="rClose">Close</button></div></div>
+<script>
+"use strict";
+// Each level: n = board size (n x n), o = obstacle cells as "rc" digit pairs, s = a solution (verified when the page loads).
+const LEVELS=[{"n":5,"o":"001112142142","s":"UDRURULRDLULR"},{"n":5,"o":"0203103343","s":"RURLULRDLURUD"},{"n":5,"o":"22243031323444","s":"RULRDLDR"},{"n":5,"o":"020320243441","s":"URUDRLURUDLURD"},{"n":5,"o":"122021224142","s":"URUDLULDR"},{"n":5,"o":"0421313342","s":"URDLDURDRDLRULDR"},{"n":5,"o":"0311244243","s":"URDRDULDRURURU"},{"n":5,"o":"10112441","s":"URULRDLDRUL"},{"n":5,"o":"02212242","s":"RURLURDRUDLU"},{"n":5,"o":"00041022233444","s":"RULURURDLRD"},{"n":5,"o":"02142441","s":"URDRDLURDUR"},{"n":5,"o":"000412132244","s":"RURUDLURDUR"},{"n":5,"o":"04313233","s":"URDLDRUL"},{"n":5,"o":"030410223441","s":"URULRDRDLDRLUL"},{"n":5,"o":"00133233414243","s":"URDRDULD"},{"n":6,"o":"00011034424352535455","s":"URULDRLDRURDL"},{"n":6,"o":"142041424353","s":"RLURDLULRULDR"},{"n":6,"o":"00051314344253","s":"URURLDRLURDRURUDLUL"},{"n":6,"o":"03132230404244455455","s":"RURULDRLDULDURD"},{"n":6,"o":"000313222324425455","s":"URULDRULRULDRDL"},{"n":6,"o":"000405132341424353","s":"RLURDURLDRUDLU"},{"n":6,"o":"04323340455455","s":"RULULRDLRUDLDULD"},{"n":6,"o":"040510313234354553","s":"RULURULULRDRDR"},{"n":6,"o":"02101523253242444552","s":"RULRDLURURURLDRDRLDR"},{"n":6,"o":"03040510153554","s":"URLDRULDULRDRURDRD"},{"n":6,"o":"0321243031324553","s":"RULRURULDLDURDRDRDR"},{"n":6,"o":"010214152033345154","s":"URDRULRDULULUDRUR"},{"n":6,"o":"01152030324252","s":"UDRULUDRDLURLDRD"},{"n":6,"o":"00030405152434404452","s":"RURDRURLDRDRU"},{"n":6,"o":"0205142122425255","s":"URDRLDRURUDLURLDRU"},{"n":6,"o":"051023444552","s":"URDRDRLURULDULRD"},{"n":6,"o":"000513154344","s":"URDULDURDLDRUL"},{"n":6,"o":"01112230354243","s":"UDRULULDRUDLDLDULU"},{"n":6,"o":"032023243233343541","s":"RULDLURURDULDRDUL"},{"n":6,"o":"00010203041335424552","s":"UDRURDRUDRLURU"},{"n":7,"o":"000102030411304244525462","s":"UDRULUDRULDLURLDRD"},{"n":7,"o":"06242530323345525562","s":"URDURUDLULDRULRDLDR"},{"n":7,"o":"121424303334434454626364","s":"URUDRLDRURDLULDRU"},{"n":7,"o":"0206112526303542626366","s":"RULURLDRULRDRLDRDRULRUDLU"},{"n":7,"o":"0215203234414650516465","s":"RURDLDRDULURULULDRDLDLD"},{"n":7,"o":"01041420353652535564","s":"RLURDURULDLDULUDRULDRDL"},{"n":7,"o":"2021222331324655566263","s":"UDRURULDRUDLDLRUDR"},{"n":7,"o":"121415202631324555626364","s":"UDRURDLRULRDRDLRULULDRURD"},{"n":7,"o":"0211154650515363","s":"RURDRULULRDLDRULUR"},{"n":7,"o":"030410111323365262","s":"UDRURULRDRDLURDURDLUD"},{"n":7,"o":"0316202325263536435662","s":"URLDRURDULDRURLDRLURUR"},{"n":7,"o":"0002121523333441435662","s":"RULURUDRUDRULULDURDLDLR"},{"n":7,"o":"042021233336515464","s":"URUDLRULRDLURDLDULUR"},{"n":7,"o":"010304132024253046616266","s":"URDLULULUDRUDRLURULRULDL"},{"n":7,"o":"00031213313641506266","s":"RURULURULDRUDLULDURUR"},{"n":7,"o":"02102434435156636466","s":"UDRULULRDRURUDLDLRDULD"},{"n":7,"o":"11121415223234465052536263","s":"RULUDRULDULRDLDLRUL"},{"n":7,"o":"0203142631414265","s":"URDRULRDLDLRDULURDLRU"},{"n":7,"o":"001326303440446466","s":"URULDULDURDLDLURDRU"},{"n":7,"o":"001331334651646566","s":"UDRULRUDRLURDLULDR"},{"n":7,"o":"0411122021303136414365","s":"UDRULULDURDLDURULDLRUD"},{"n":7,"o":"0215202132465253","s":"URDRULURDULDLRULULUR"},{"n":7,"o":"0115163440566366","s":"URDLRULRDLURLUDRURLDL"},{"n":7,"o":"00040506222633405264","s":"UDRULDURDRDRULDURLDR"},{"n":7,"o":"05202122424450546366","s":"RULRULRDLDRURUDLDLRUL"},{"n":7,"o":"021016202326303341455662","s":"UDRURDRLULURDRDULDURLDLDUL"},{"n":7,"o":"0013141523243346515261","s":"URDULDURDLDLRULURU"},{"n":7,"o":"0306142021242531335164","s":"UDRULRULULRDRDLULDLULDRD"},{"n":7,"o":"03041422232436455064","s":"RURURDLDLUDRDRUDLULURDR"},{"n":7,"o":"00030515233134354041445662","s":"RULRUDRLULDULDLDURUDRUD"},{"n":8,"o":"0203040511132324323740426067737677","s":"RULRULURURDLDLRULRULDLURUDLDUR"},{"n":8,"o":"0222273351545560616774","s":"RULDURDRDULURDLRULDRDRLULU"},{"n":8,"o":"050614202633345455626366677677","s":"URURLDRDRLDRULDLURDRURUDLULUR"},{"n":8,"o":"00252631364150536267717274","s":"URURULDLDURDLDLDURULURLDRDRDRLUL"},{"n":8,"o":"0317222332365052565772","s":"RULRDRLDRULURLDLURDRUL"},{"n":8,"o":"0304151620232630405261666774","s":"RLURURDRULRDLURLULDRDLRUDR"},{"n":8,"o":"040521232431375061677475","s":"UDRURDRLURDLDLULRDRLDRDL"},{"n":8,"o":"0104071117242531324042435056627677","s":"URUDRURULULDLRDLRDLULRULULDLUD"},{"n":8,"o":"000216333740424345475055647677","s":"URULUDRURULULUDRURDLDULRD"},{"n":8,"o":"00040616253032374651616263667273","s":"RLURDURURUDLDLULDURDLRUDLULDRURU"},{"n":8,"o":"0311152223242530323746475657617576","s":"RLURULRURDULDLULDRDRDLRD"},{"n":8,"o":"03101113212327333440545556656671","s":"URULULUDRULRDRULULRDLDRDLDR"},{"n":8,"o":"012426273036374563656667","s":"URULDRLURDURULDURDLUDRDRUL"},{"n":8,"o":"0405071533374041434546475063647677","s":"URULDRURDLRULUDLULRDLRDLDL"},{"n":8,"o":"03040610343642515661667173","s":"URUDLURLURLDULRDRDLDURUD"},{"n":8,"o":"10111314151725333440445254677677","s":"URURLDRUDRDLRURDULDLRULR"},{"n":8,"o":"041022354045565761717273","s":"URDRLULRUDLULDLULRDRLULURD"},{"n":8,"o":"0014274546535660637677","s":"RULULURDURDLDRDLURLDRDULD"},{"n":8,"o":"051012303437435662727375","s":"URDRULDLDULRDLRULDLDURDLUL"},{"n":8,"o":"0607112024273542505154556364677374","s":"RLURURULDURDRURLDLDRUDLURDRDULDRLU"},{"n":8,"o":"0410354547536162647477","s":"URULRDLDLURDULURLDRULRDLDRU"},{"n":8,"o":"0102073132334247505463747677","s":"URURURUDLRULDULDLRDLRULUDRDR"},{"n":8,"o":"03111516212223313336416774","s":"URDRDLRUDRLURULRDLDRULU"},{"n":8,"o":"0607161720366163677175","s":"URDLDLURLDRDRDRLULRULDR"},{"n":8,"o":"00071526324250515760667374","s":"RURULULDLURURDRDLDLRULRDRU"},{"n":8,"o":"000613232740475055576471727376","s":"URURLURDURDRURUDLDLURDRDRDULDL"},{"n":8,"o":"0107152544475052535456626673","s":"RLURURDRUDLUDRULDURDLDRUDLUL"},{"n":8,"o":"0003050713152325323346475064667172","s":"URDRULURDLUDRDURULUDLU"},{"n":8,"o":"020717213435364546506671","s":"URURLULDRLURDRULDRULD"},{"n":8,"o":"0214162030364753616474","s":"URDLUDRULURDULDLDRULULURD"},{"n":8,"o":"02071215313641435262677273","s":"RUDLURDRUDLDRULDRLURDULDRLD"},{"n":8,"o":"00011116212224344042434447525762","s":"URDULUDRURDULDRDLRULURU"},{"n":8,"o":"0511121525505254656772","s":"URLDRURULDRDLULRULDRLU"},{"n":8,"o":"05060711152136405455565763","s":"URULDRDRULDLDURDLDRUL"},{"n":8,"o":"00031016242733515461717477","s":"URURDRULURDULDLUDRULRDLUDRU"}];
+const DIRS={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]};
+const ARROWS={U:"↑",D:"↓",L:"←",R:"→"};
+const $=id=>document.getElementById(id);
+const key=(r,c)=>r+","+c;
+const TOTAL=LEVELS.length;
+let currentLevel=0,N=5,player={r:4,c:0},painted=new Set(),moving=false,won=false,moveToken=0,solution="";
+let completed=new Set();
+try{const s=JSON.parse(localStorage.getItem("lvs_done")||"[]");if(Array.isArray(s))s.forEach(i=>{if(i>=0&&i<TOTAL)completed.add(i)});}catch(e){}
+function save(){try{localStorage.setItem("lvs_done",JSON.stringify([...completed]));}catch(e){}}
+function obstaclesOf(i){const o=LEVELS[i].o,set=new Set();for(let k=0;k<o.length;k+=2)set.add(key(+o[k],+o[k+1]));return set}
+function modelFor(i){
+ const n=LEVELS[i].n,obstacles=obstaclesOf(i),cells=[];
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!obstacles.has(key(r,c)))cells.push(key(r,c));
+ return {n,obstacles,cells};
+}
+// Replay the stored solution to prove every level can be finished.
+function verify(i){
+ const m=modelFor(i);let r=m.n-1,c=0;const seen=new Set([key(r,c)]);
+ for(const d of LEVELS[i].s){const [dr,dc]=DIRS[d];
+  while(true){const rr=r+dr,cc=c+dc;if(rr<0||rr>=m.n||cc<0||cc>=m.n||m.obstacles.has(key(rr,cc)))break;r=rr;c=cc;seen.add(key(r,c));}}
+ return seen.size===m.cells.length;
+}
+const okLevels=LEVELS.map((_,i)=>verify(i));
+// A round is open if it is the first, or the round before it is finished.
+const unlocked=i=>i===0||completed.has(i-1);
+const pctGame=()=>Math.floor(completed.size/TOTAL*100);
+
+// Paint colour changes from round to round: red, purple, blue, yellow.
+const COLORS=[["#e53935","#b71c1c","#fff"],["#b52cf0","#9220cb","#fff"],["#1e88e5","#1565c0","#fff"],["#fdd835","#c9a800","#25313a"]];
+function applyColor(i){const c=COLORS[i%4],s=document.documentElement.style;s.setProperty("--p",c[0]);s.setProperty("--p2",c[1]);s.setProperty("--pt",c[2]);}
+function buildButtons(){
+ $("game").textContent="Game: "+pctGame()+"% finished";
+}
+function render(){
+ const m=modelFor(currentLevel),board=$("board");
+ board.style.gridTemplateColumns=`repeat(${m.n},minmax(0,1fr))`;board.innerHTML="";
+ for(let r=0;r<m.n;r++)for(let c=0;c<m.n;c++){
+  const k=key(r,c),cell=document.createElement("div");cell.className="cell tile";
+  if(m.obstacles.has(k))cell.classList.add("wall");
+  else{
+   if(painted.has(k))cell.classList.add("painted");
+   if(player.r===r&&player.c===c){const b=document.createElement("div");b.className="ball";cell.appendChild(b);}
+  }
+  board.appendChild(cell);
+ }
+ const pct=Math.round(painted.size/m.cells.length*100);
+ $("percent").textContent=pct+"%";$("count").textContent=painted.size+" / "+m.cells.length;$("progressFill").style.width=pct+"%";
+}
+function loadLevel(i){
+ if(!unlocked(i)||!okLevels[i])return;
+ moveToken++;moving=false;won=false;currentLevel=i;solution=LEVELS[i].s;N=LEVELS[i].n;
+ player={r:N-1,c:0};painted=new Set([key(player.r,player.c)]);
+ $("levelTitle").textContent=`Round ${i+1} / ${TOTAL}`;
+ $("status").textContent="Swipe or use the arrows to roll.";
+ applyColor(i);buildButtons();render();
+}
+function showModal(title,text,btn,fn){
+ $("mTitle").textContent=title;$("mText").textContent=text;$("mBtn").textContent=btn;
+ $("modal").classList.add("show");
+ $("mBtn").onclick=()=>{$("modal").classList.remove("show");fn&&fn();};
+}
+function finishRound(){
+ const i=currentLevel;completed.add(i);save();buildButtons();
+ const num=i+1;
+ if(num===TOTAL){
+  showModal("🏆 Great job!","great work!! you have finished the game. wait for version 2","Close",()=>{$("status").textContent="🏆 Game finished! Wait for version 2.";});
+ }else if(num%10===0){
+  const p=pctGame();
+  showModal("Great job",`Well done you had finished ${p}% from the game`,"Next round →",()=>loadLevel(i+1));
+ }else{
+  showModal("Great job","Round "+num+" complete!","Next round →",()=>loadLevel(i+1));
+ }
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function move(dir){
+ if(moving||won||$("modal").classList.contains("show")||$("modal2").classList.contains("show"))return;
+ const [dr,dc]=DIRS[dir],m=modelFor(currentLevel);
+ let nr=player.r+dr,nc=player.c+dc;
+ if(nr<0||nr>=m.n||nc<0||nc>=m.n||m.obstacles.has(key(nr,nc))){$("status").textContent="🧱 Blocked! Choose another direction.";return;}
+ moving=true;const token=++moveToken;$("status").textContent="Rolling…";
+ while(token===moveToken&&nr>=0&&nr<m.n&&nc>=0&&nc<m.n&&!m.obstacles.has(key(nr,nc))){
+  player={r:nr,c:nc};painted.add(key(nr,nc));render();
+  if(painted.size===m.cells.length){won=true;moving=false;$("status").textContent="🎉 Round complete!";finishRound();return;}
+  await sleep(60);nr=player.r+dr;nc=player.c+dc;
+ }
+ if(token===moveToken){moving=false;$("status").textContent="Stopped at a barrier. Roll again.";}
+}
+$("restart").addEventListener("click",()=>loadLevel(currentLevel));
+$("showSolution").addEventListener("click",()=>{$("status").textContent="Solution: "+solution.split("").map(x=>ARROWS[x]).join(" ");});
+function openReplay(){
+ const g=$("rgrid");g.innerHTML="";
+ const done=[...completed].sort((a,b)=>a-b);
+ $("rText").textContent=done.length?"Pick a round to play again. Then you continue to the next rounds in order.":"Finish a round first, then you can replay it here.";
+ done.forEach(i=>{const b=document.createElement("button");b.textContent=i+1;b.addEventListener("click",()=>{$("modal2").classList.remove("show");loadLevel(i);});g.appendChild(b);});
+ $("modal2").classList.add("show");
+}
+$("replay").addEventListener("click",()=>{if(!$("modal").classList.contains("show"))openReplay();});
+$("rClose").addEventListener("click",()=>$("modal2").classList.remove("show"));
+document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>move(b.dataset.dir)));
+let touch=null;
+$("board").addEventListener("pointerdown",e=>{touch={x:e.clientX,y:e.clientY};if($("board").setPointerCapture)$("board").setPointerCapture(e.pointerId);});
+$("board").addEventListener("pointerup",e=>{
+ if(!touch)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+ move(Math.abs(dx)>Math.abs(dy)?(dx>0?"R":"L"):(dy>0?"D":"U"));
+});
+document.addEventListener("keydown",e=>{
+ const map={ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R"};
+ if(map[e.key]){e.preventDefault();move(map[e.key]);}
+});
+// Resume at the first unfinished round.
+let first=0;while(first<TOTAL-1&&completed.has(first))first++;
+loadLevel(first);
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body>
+</html>
